@@ -89,11 +89,15 @@
       io.observe(el);
     });
 
-    /* 안전장치: 탭이 백그라운드에 있는 등 관찰 콜백이 끝내 오지 않아도
-       콘텐츠가 숨겨진 채 남지 않도록 일정 시간 뒤 모두 노출합니다. */
-    setTimeout(function () {
+    /* 안전장치: 관찰 콜백이 끝내 오지 않아도 콘텐츠가 숨겨진 채 남지 않도록.
+       백그라운드 탭에서는 타이머가 throttle 되므로, 탭이 다시 보일 때도 한 번 더 확인한다. */
+    var revealAll = function () {
       targets.forEach(function (el) { el.classList.add('is-in'); });
-    }, 2500);
+    };
+    setTimeout(revealAll, 2500);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) setTimeout(revealAll, 2500);
+    });
   }
 
   /* 탭 전환 시 새로 보이는 메뉴 항목도 리빌 처리 */
@@ -109,7 +113,7 @@
   /* ---------- 주소 복사 ---------- */
   var copyBtn = document.getElementById('copyAddr');
   if (copyBtn) {
-    var ADDRESS = '제주특별자치도 제주시 한림읍 한수풀로 180';
+    var ADDRESS = '제주특별자치도 제주시 한림읍 한수풀로 180 (대림리사무소 맞은편)';
     copyBtn.addEventListener('click', function () {
       var done = function () {
         var prev = copyBtn.textContent;
